@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>曝光三要素演示 · 参数变化演示台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='6' width='18' height='14' rx='3' fill='%2322272e'/%3E%3Ccircle cx='12' cy='13' r='4' fill='%23ffd166'/%3E%3Crect x='8' y='4' width='8' height='2.5' rx='1' fill='%2322272e'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#e9edf2; --panel:#ffffff; --ink:#22272e; --muted:#5c6770;
+  --line:#d8dee6; --track:#d3dae2;
+  --ap:#d97706; --sh:#0969da; --iso:#1a7f37;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;line-height:1.6}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 40px}
+.layout{display:flex;flex-direction:column;gap:16px}
+@media (min-width:900px){.layout{flex-direction:row;align-items:flex-start}}
+.toc{position:sticky;top:16px;z-index:10;display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;background:#ffffff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;box-shadow:0 2px 8px rgba(34,39,46,.06);align-self:flex-start;-webkit-overflow-scrolling:touch}
+.toc::-webkit-scrollbar{display:none}
+@media (min-width:900px){.toc{flex-direction:column;width:190px;flex:none;overflow:visible}}
+main{flex:1;min-width:0}
+.view[hidden]{display:none}
+.toc a{flex:none;font-size:14px;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:6px;background:#f3f6fa;transition:background .15s ease,color .15s ease;white-space:nowrap}
+.toc a:hover,.toc a.active{background:var(--ink);color:#fff}
+article[id],section[id]{scroll-margin-top:78px}
+header h1{font-size:24px;margin:8px 0 6px}
+header p{color:var(--muted);font-size:14px;margin:0 0 18px;max-width:72ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.card h2{display:flex;align-items:center;gap:7px;font-size:16px;margin:0 0 2px}
+.card h2 svg{width:20px;height:20px;flex:none}
+.tag{font-size:12px;color:var(--muted);margin:0 0 8px}
+.big{font-size:26px;font-weight:700;margin:0 0 4px;line-height:1.2}
+.effect{font-size:13px;margin:0 0 10px;padding:4px 10px;border-radius:6px;background:#f3f6fa;color:var(--muted);display:inline-block}
+.photo{width:100%;border-radius:8px;overflow:hidden;background:#0e1a30}
+.photo svg{width:100%;height:auto;display:block;border-radius:8px;transition:filter .2s ease}
+.photo g{transition:filter .2s ease,opacity .2s ease}
+.ctrl{margin-top:12px}
+.ctrl label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+input[type=range]{width:100%;height:6px;-webkit-appearance:none;appearance:none;background:var(--track);border-radius:3px;outline:none;margin:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--ink);border:3px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--ink);border:3px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25);cursor:pointer}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:5px;gap:8px}
+.scale span{white-space:nowrap}
+.note{font-size:12px;color:var(--muted);margin:12px 0 0;border-top:1px dashed var(--line);padding-top:8px}
+footer{color:var(--muted);font-size:12px;margin-top:22px;text-align:center}
+.card.ap h2 svg{color:var(--ap)} .card.ap .big{color:var(--ap)}
+.card.sh h2 svg{color:var(--sh)} .card.sh .big{color:var(--sh)}
+.modes-wrap{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:18px}
+.modes-wrap h2{font-size:18px;margin:0 0 2px}
+.modes-wrap .tag{margin-bottom:8px}
+.modes{display:grid;grid-template-columns:1fr;gap:12px;margin-top:6px}
+@media (min-width:700px){.modes{grid-template-columns:repeat(3,1fr)}}
+.mode{background:#fbfcfe;border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.mode .mk{font-size:24px;font-weight:700;line-height:1.2}
+.mode .mn{font-size:13px;color:var(--muted);margin:1px 0 8px}
+.mode .row{font-size:13px;line-height:1.7;color:var(--ink)}
+.mode .use{font-size:13px;color:var(--muted);margin-top:8px;border-top:1px dashed var(--line);padding-top:8px;line-height:1.7}
+.card.cm h2 svg{color:#0f766e} .card.cm .big{color:#0f766e}
+.ctrl3{display:grid;grid-template-columns:1fr;gap:14px;margin-top:12px}
+@media (min-width:700px){.ctrl3{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:899px){
+  input[type=range]{height:9px}
+  input[type=range]::-webkit-slider-thumb{width:26px;height:26px}
+  input[type=range]::-moz-range-thumb{width:22px;height:22px}
+}
+.ctrl3 .sl{min-width:0}
+.expo-wrap{position:relative;height:20px;margin:2px 0 0;background:linear-gradient(to right,#3a6ea5,#f4f6f8,#c96a4f);border-radius:6px;border:1px solid var(--line)}
+.expo-arrow{position:absolute;top:-4px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid #c2185b;transform:translateX(-50%);transition:left .15s ease}
+.expo-scale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:3px}
+.expo-note{font-size:11px;color:var(--muted);margin:4px 0 0}
+.learn{background:#fbfcfe;border:1px solid var(--line);border-left:4px solid var(--ap);border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.learn-h{font-size:14px;font-weight:700;margin-bottom:6px}
+.learn ul{margin:0;padding-left:18px}
+.learn li{font-size:13px;color:var(--ink);line-height:1.7}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.presets button{font-size:13px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:#f3f6fa;color:var(--ink);cursor:pointer;transition:background .15s ease,color .15s ease}
+.presets button:hover,.presets button.active{background:#0f766e;border-color:#0f766e;color:#fff}
+.why{margin-top:10px;font-size:13px;color:#374151;background:#f3f6fa;border-radius:8px;padding:10px 12px;line-height:1.7}
+.hist-top{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-bottom:10px}
+.hist-photo-wrap{width:200px;height:120px;border-radius:8px;overflow:hidden;flex:0 0 auto;box-shadow:0 1px 4px rgba(15,23,42,.15)}
+.hist-plot{flex:1;min-width:280px;max-width:360px}
+.hist-ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.hist-val{font-size:14px;font-weight:700;color:var(--ink)}
+.hist-state{font-size:13px;color:#374151;background:#f3f6fa;border-radius:8px;padding:8px 10px;line-height:1.6;margin-bottom:12px}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:599px){
+  .hist-top{flex-direction:column;align-items:center}
+  .hist-photo-wrap{width:100%;height:auto;aspect-ratio:5/3}
+  .hist-photo-wrap svg{width:100%;height:auto}
+  .hist-plot{max-width:100%;min-width:0}
+  .learn li,.clip p,.clip .op,.limit li,.tbl td,.tbl th,.steps li,.hist-state,.why,.diag-ans,.diag-item .q{font-size:14px}
+  .gs,.card{padding:14px}
+  .big{font-size:24px}
+}
+.guide-wrap{display:grid;gap:12px}
+.gs{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.gs-h{font-size:15px;font-weight:700;margin-bottom:8px}
+.gs-h small{font-weight:400;color:var(--muted);font-size:12px}
+.principle{background:#0f172a;color:#e2e8f0;border:none}
+.principle .gs-h{color:#fff}
+.principle ul{margin:0;padding-left:18px}
+.principle li{font-size:13px;line-height:1.8;margin-bottom:6px}
+.principle li b{color:#fbbf24}
+.clip-cards{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:768px){.clip-cards{grid-template-columns:repeat(3,1fr)}}
+.clip{background:#f8fafc;border:1px solid var(--line);border-left:4px solid #e26d5c;border-radius:8px;padding:8px 10px}
+.clip.bad-l{border-left-color:#3b82f6}
+.clip.ok{border-left-color:#10b981}
+.clip h4{margin:0 0 4px;font-size:13px}
+.clip p{margin:0;font-size:12.5px;color:#374151;line-height:1.6}
+.clip .op{font-size:12.5px;color:#0f766e;margin-top:4px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;gap:8px;font-size:13px;line-height:1.7;padding:4px 0;border-bottom:1px dashed var(--line)}
+.steps li:last-child{border-bottom:none}
+.steps .n{flex:0 0 22px;height:22px;border-radius:50%;background:#0f766e;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.limit{margin:0;padding-left:18px}
+.limit li{font-size:13px;line-height:1.7;margin-bottom:4px}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;line-height:1.6}
+.tbl th{background:#f1f5f9}
+.diag-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
+.diag-item{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px;cursor:pointer;text-align:center;transition:border-color .15s ease,box-shadow .15s ease}
+.diag-item:hover{border-color:#0f766e}
+.diag-item.active{border-color:#0f766e;box-shadow:0 0 0 2px rgba(15,118,110,.25)}
+.diag-item svg{display:block;width:100%;height:auto}
+.diag-item .q{font-size:12px;color:#374151;margin-top:4px}
+.diag-ans{margin-top:10px;font-size:13px;line-height:1.7;background:#f3f6fa;border-radius:8px;padding:10px 12px}
+.diag-ans b{color:#0f766e}
+.cam-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+@media (min-width:768px){.cam-grid{grid-template-columns:1fr 1fr}}
+.cam svg{width:100%;height:auto;display:block;background:#f8fafc;border:1px solid var(--line);border-radius:8px}
+.cam .tbl-wrap{margin-top:10px}
+.card.iso h2 svg{color:var(--iso)} .card.iso .big{color:var(--iso)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>曝光三要素演示台</h1>
+  <p>三要素单独演示：每次只拖动一个参数，其余两个参数保持不变，看画面会怎么变化。点击左侧目录可切换显示对应内容（窄屏时目录在顶部）。光圈影响进光量与景深，快门影响进光量与运动模糊，ISO 影响进光量与画质噪点。图像为示意效果。</p>
+</header>
+
+<div class="layout">
+<nav class="toc">
+  <a href="#view-camera" class="active">相机入门</a>
+  <a href="#view-aperture">光圈演示</a>
+  <a href="#view-shutter">快门演示</a>
+  <a href="#view-iso">ISO 演示</a>
+  <a href="#view-combined">综合演示</a>
+  <a href="#view-modes">相机档位指南</a>
+  <a href="#view-histogram">直方图入门</a>
+  <a href="#view-hist-guide">直方图实战调整</a>
+</nav>
+<main>
+
+  <!-- ===== 卡片 1：光圈 ===== -->
+  <!-- ===== 视图 1：相机入门 ===== -->
+<section class="view" id="view-camera" hidden>
+  <div class="learn" style="border-left-color:#b45309">
+    <div class="learn-h">先学习：认识你的相机</div>
+    <ul>
+      <li>本页以主流全画幅微单（很多部门/工作室在用的这类机型）的布局示意，不贴品牌标识；单反、微单按钮位置不同，但核心按钮几乎都有、功能也一样。</li>
+      <li>拿到任何新相机，先认全这 13 个，其余按钮大多是它们的衍生。</li>
+      <li>触屏机型部分按钮在屏幕里，作用相同；不同品牌名称略有差异（如 A 档也叫 Av，S 档也叫 Tv）。</li>
+      <li>ISO / WB 快捷键通常在左肩（目镜旁），背面图左侧两个小按钮即是；镜头释放按钮在镜头卡口旁。</li>
+    </ul>
+  </div>
+  <div class="cam-grid">
+    <article class="card cam">
+      <h2>相机顶部 / 肩部</h2>
+      <svg viewBox="0 0 360 182" width="100%" style="display:block;background:#f8fafc;border:1px solid var(--line);border-radius:8px">
+        <text x="12" y="16" font-size="10" fill="#9ca3af">顶部 / 肩部（示意 · 微单布局）</text>
+        <rect x="20" y="30" width="320" height="128" rx="18" fill="#2e3947" stroke="#1f2733"/>
+        <circle cx="180" cy="94" r="52" fill="#161d26"/>
+        <circle cx="180" cy="94" r="40" fill="#2a3544"/>
+        <circle cx="180" cy="94" r="26" fill="#10151d"/>
+        <rect x="150" y="16" width="80" height="18" rx="6" fill="#39465a"/>
+        <rect x="165" y="8" width="50" height="8" rx="2" fill="#8b95a3"/>
+        <circle cx="52" cy="58" r="17" fill="#5b6b85"/>
+        <circle cx="52" cy="58" r="11" fill="#46536a"/>
+        <circle cx="296" cy="50" r="11" fill="#46536a"/>
+        <rect x="314" y="42" width="24" height="15" rx="7" fill="#c2543f"/>
+        <rect x="318" y="66" width="20" height="11" rx="5" fill="#5b6b85"/>
+        <rect x="288" y="92" width="48" height="12" rx="6" fill="#5b6b85"/>
+        <circle cx="74" cy="58" r="7" fill="#fbbf24"/><text x="74" y="61" font-size="9" font-weight="700" text-anchor="middle" fill="#1f2733">1</text>
+        <circle cx="340" cy="44" r="7" fill="#fbbf24"/><text x="340" y="47" font-size="9" font-weight="700" text-anchor="middle" fill="#1f2733">2</text>
+        <circle cx="296" cy="32" r="7" fill="#fbbf24"/><text x="296" y="35" font-size="9" font-weight="700" text-anchor="middle" fill="#1f2733">5</text>
+        <circle cx="340" cy="70" r="7" fill="#fbbf24"/><text x="340" y="73" font-size="9" font-weight="700" text-anchor="middle" fill="#1f2733">3</text>
+        <circle cx="340" cy="98" r="7" fill="#fbbf24"/><text x="340" y="101" font-size="9" font-weight="700" text-anchor="middle" fill="#1f2733">4</text>
+        <circle cx="224" cy="6" r="7" fill="#fbbf24"/><text x="224" y="9" font-size="9" font-weight="700" text-anchor="middle" fill="#1f2733">6</text>
+      </svg>
+      <div class="tbl-wrap">
+      <table class="tbl">
+        <colgroup><col style="width:12%"><col style="width:25%"><col style="width:63%"></colgroup>
+        <tr><th>编号</th><th>按钮</th><th>作用</th></tr>
+        <tr><td>1</td><td>模式拨盘</td><td>切换拍摄模式：Auto 全自动 / P / A 光圈优先 / S 快门优先 / M 全手动。</td></tr>
+        <tr><td>2</td><td>快门按钮</td><td>半按对焦测光，全按拍照。</td></tr>
+        <tr><td>3</td><td>录像按钮</td><td>开始 / 停止视频录制。</td></tr>
+        <tr><td>4</td><td>主拨盘</td><td>转动调整当前参数（光圈、快门、ISO 等）。</td></tr>
+        <tr><td>5</td><td>曝光补偿拨盘</td><td>快速调整曝光补偿（±EV），A / S / P 半自动档常用。</td></tr>
+        <tr><td>6</td><td>热靴</td><td>外接闪光灯、麦克风等附件。</td></tr>
+        <tr><td>—</td><td>镜头释放按钮</td><td>在镜头卡口旁，按住可拆下镜头。</td></tr>
+        <tr><td>—</td><td>电源开关</td><td>通常在快门按钮旁（拨杆式），开机 / 关机。</td></tr>
+      </table>
+      </div>
+    </article>
+    <article class="card cam">
+      <h2>相机背面</h2>
+      <svg viewBox="0 0 360 244" width="100%" style="display:block;background:#f8fafc;border:1px solid var(--line);border-radius:8px">
+        <text x="12" y="16" font-size="10" fill="#9ca3af">背面（示意 · 微单布局）</text>
+        <rect x="20" y="12" width="320" height="218" rx="18" fill="#2e3947" stroke="#1f2733"/>
+        <rect x="148" y="24" width="64" height="34" rx="6" fill="#0d1219"/>
+        <rect x="216" y="30" width="12" height="20" rx="5" fill="#46536a"/>
+        <rect x="24" y="40" width="20" height="14" rx="4" fill="#46536a"/><text x="34" y="50" font-size="7" text-anchor="middle" fill="#fff">ISO</text>
+        <rect x="24" y="58" width="20" height="14" rx="4" fill="#46536a"/><text x="34" y="68" font-size="7" text-anchor="middle" fill="#fff">WB</text>
+        <rect x="60" y="70" width="232" height="116" rx="6" fill="#151e2b"/>
+        <circle cx="104" cy="94" r="10" fill="#e8c97a"/>
+        <path d="M60 150 L108 112 L156 150 Z" fill="#31415e"/>
+        <path d="M156 150 L212 104 L292 150 Z" fill="#26334d"/>
+        <rect x="28" y="80" width="22" height="22" rx="5" fill="#46536a"/><text x="39" y="95" font-size="7" text-anchor="middle" fill="#fff">MENU</text>
+        <rect x="28" y="110" width="22" height="22" rx="5" fill="#46536a"/>
+        <path d="M34 121 l10 5 l-10 5 Z" fill="#fff"/>
+        <rect x="28" y="140" width="22" height="22" rx="5" fill="#46536a"/><text x="39" y="155" font-size="7" text-anchor="middle" fill="#fff">DEL</text>
+        <rect x="28" y="170" width="22" height="22" rx="5" fill="#46536a"/><text x="39" y="185" font-size="7" text-anchor="middle" fill="#fff">FN</text>
+        <rect x="28" y="196" width="22" height="18" rx="5" fill="#46536a"/><text x="39" y="208" font-size="6" text-anchor="middle" fill="#fff">DISP</text>
+        <rect x="306" y="80" width="28" height="22" rx="5" fill="#46536a"/><text x="320" y="95" font-size="7" text-anchor="middle" fill="#fff">AEL</text>
+        <rect x="306" y="110" width="28" height="22" rx="5" fill="#46536a"/><text x="320" y="125" font-size="6" text-anchor="middle" fill="#fff">AF-ON</text>
+        <circle cx="320" cy="186" r="22" fill="#39465a"/>
+        <circle cx="320" cy="186" r="12" fill="#5b6b85"/><text x="320" y="189" font-size="7" text-anchor="middle" fill="#fff">OK</text>
+        <circle cx="39" cy="74" r="7" fill="#fbbf24"/><text x="39" y="77" font-size="9" font-weight="700" text-anchor="middle" fill="#1f2733">7</text>
+        <circle cx="39" cy="104" r="7" fill="#fbbf24"/><text x="39" y="107" font-size="9" font-weight="700" text-anchor="middle" fill="#1f2733">8</text>
+        <circle cx="39" cy="134" r="7" fill="#fbbf24"/><text x="39" y="137" font-size="9" font-weight="700" text-anchor="middle" fill="#1f2733">9</text>
+        <circle cx="39" cy="164" r="7" fill="#fbbf24"/><text x="39" y="167" font-size="9" font-weight="700" text-anchor="middle" fill="#1f2733">10</text>
+        <circle cx="320" cy="74" r="7" fill="#fbbf24"/><text x="320" y="77" font-size="9" font-weight="700" text-anchor="middle" fill="#1f2733">11</text>
+        <circle cx="320" cy="160" r="7" fill="#fbbf24"/><text x="320" y="163" font-size="9" font-weight="700" text-anchor="middle" fill="#1f2733">12</text>
+        <circle cx="39" cy="190" r="7" fill="#fbbf24"/><text x="39" y="193" font-size="9" font-weight="700" text-anchor="middle" fill="#1f2733">13</text>
+      </svg>
+      <div class="tbl-wrap">
+      <table class="tbl">
+        <colgroup><col style="width:12%"><col style="width:25%"><col style="width:63%"></colgroup>
+        <tr><th>编号</th><th>按钮</th><th>作用</th></tr>
+        <tr><td>7</td><td>菜单 MENU</td><td>打开相机设置菜单。</td></tr>
+        <tr><td>8</td><td>回放按钮 ▶</td><td>查看已拍的照片。</td></tr>
+        <tr><td>9</td><td>删除 / C3</td><td>删除照片；C3 为可自定义按钮。</td></tr>
+        <tr><td>10</td><td>FN 功能键</td><td>呼出快捷菜单，快速修改常用参数。</td></tr>
+        <tr><td>11</td><td>AEL / AF-ON</td><td>锁定曝光（AEL）/ 保持对焦（AF-ON）。</td></tr>
+        <tr><td>12</td><td>多功能摇杆</td><td>兼方向键与 OK：移动对焦点、浏览菜单、确认选择。</td></tr>
+        <tr><td>13</td><td>DISP 显示</td><td>切换屏幕显示信息（参数、直方图、网格线等）。</td></tr>
+      </table>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="view" id="view-aperture">
+  <div class="learn" style="border-left-color:var(--ap)">
+    <div class="learn-h">先学习：光圈</div>
+    <ul>
+      <li>光圈是镜头内的通光孔，开口越大，单位时间进光越多，画面越亮。</li>
+      <li>用 f 值表示：f 值越小 → 光圈越大（f/1.4 是大光圈，f/22 是小光圈）。</li>
+      <li>光圈还控制景深：大光圈背景虚化明显，小光圈远近都清晰。</li>
+      <li>规律：每收小一档光圈，进光量减半，画面暗一档。</li>
+    </ul>
+  </div>
+  <article class="card ap">
+    <h2>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5 L14.4 12 L12 20.5 L9.6 12 Z" fill="currentColor"/></svg>
+      光圈 Aperture
+    </h2>
+    <p class="tag">影响：进光量 · 景深（背景虚化）</p>
+    <div class="big" id="ap-val">f/4</div>
+    <div class="effect" id="ap-eff">曝光适中 · 背景轻度虚化</div>
+
+    <div class="photo">
+      <svg viewBox="0 0 320 190" id="ap-photo" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ecdf5"/><stop offset="1" stop-color="#e8f6ff"/></linearGradient>
+          <radialGradient id="sunG"><stop offset="0" stop-color="#ffe28a" stop-opacity="0.85"/><stop offset="1" stop-color="#ffe28a" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="320" height="112" fill="url(#skyG)"/>
+        <circle cx="268" cy="38" r="30" fill="url(#sunG)"/>
+        <circle cx="268" cy="38" r="15" fill="#ffd166"/>
+        <g id="ap-bg">
+          <path d="M0,114 L55,76 L110,106 L175,64 L240,100 L320,80 L320,114 Z" fill="#7aa07f"/>
+          <rect x="58" y="78" width="6" height="36" fill="#6b5b3e"/>
+          <circle cx="63" cy="68" r="26" fill="#4f7d59"/>
+          <circle cx="80" cy="80" r="17" fill="#4f7d59"/>
+        </g>
+        <ellipse cx="160" cy="152" rx="180" ry="58" fill="#7fb069"/>
+        <ellipse cx="80" cy="142" rx="46" ry="10" fill="#6da35b" opacity="0.7"/>
+        <path d="M250,190 C248,158 244,148 246,140" stroke="#4a7c3f" stroke-width="4" fill="none"/>
+        <ellipse cx="236" cy="134" rx="9" ry="4" fill="#4a7c3f"/>
+        <g>
+          <ellipse cx="244" cy="134" rx="4.5" ry="9" fill="#e26d5c"/>
+          <ellipse cx="256" cy="140" rx="4.5" ry="9" fill="#e26d5c" transform="rotate(40 256 140)"/>
+          <ellipse cx="252" cy="124" rx="4.5" ry="9" fill="#e26d5c" transform="rotate(-40 252 124)"/>
+          <ellipse cx="240" cy="144" rx="4.5" ry="9" fill="#e26d5c" transform="rotate(70 240 144)"/>
+          <circle cx="249" cy="136" r="9" fill="#e26d5c"/>
+          <circle cx="249" cy="136" r="4" fill="#ffd166"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="ctrl">
+      <label for="ap-slider">光圈大小（f 值）</label>
+      <input type="range" id="ap-slider" min="0" max="8" step="1" value="3">
+      <div class="scale"><span>大光圈 · f/1.4</span><span>小光圈 · f/22</span></div>
+    </div>
+    <p class="note">f 值越小 → 光圈开得越大 → 画面越亮、背景越虚；f 值越大 → 画面越暗、背景越清晰。</p>
+  </article>
+</section>
+
+<section class="view" id="view-shutter" hidden>
+  <div class="learn" style="border-left-color:var(--sh)">
+    <div class="learn-h">先学习：快门</div>
+    <ul>
+      <li>快门是传感器前帘幕打开的时间，打开越久进光越多，画面越亮。</li>
+      <li>用秒表示：1/4000s 很快，4s 很慢；每放慢一档，曝光时间翻倍。</li>
+      <li>快门决定"运动模糊"：快快门凝固动作，慢快门拍出拖影。</li>
+      <li>手持建议不慢于 1/60s（安全快门），更慢就要用三脚架。</li>
+    </ul>
+  </div>
+  <!-- ===== 卡片 2：快门 ===== -->
+  <article class="card sh">
+    <h2>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5 L12 12 L15.5 14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      快门 Shutter Speed
+    </h2>
+    <p class="tag">影响：进光量 · 运动模糊（拖影）</p>
+    <div class="big" id="sh-val">1/60s</div>
+    <div class="effect" id="sh-eff">曝光适中 · 轻微拖影</div>
+
+    <div class="photo">
+      <svg viewBox="0 0 320 190" id="sh-photo" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="skyG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ecdf5"/><stop offset="1" stop-color="#f2f9ff"/></linearGradient>
+          <linearGradient id="tailG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f7b3a6" stop-opacity="0.05"/><stop offset="0.55" stop-color="#f09d8f" stop-opacity="0.55"/><stop offset="1" stop-color="#e26d5c" stop-opacity="0.95"/></linearGradient>
+        </defs>
+        <rect width="320" height="118" fill="url(#skyG2)"/>
+        <circle cx="268" cy="38" r="14" fill="#ffd166"/>
+        <ellipse cx="70" cy="52" rx="26" ry="10" fill="#ffffff" opacity="0.85"/>
+        <ellipse cx="150" cy="70" rx="22" ry="8" fill="#ffffff" opacity="0.7"/>
+        <rect x="248" y="34" width="72" height="156" fill="#b9c6d3"/>
+        <rect x="262" y="48" width="10" height="12" fill="#8797a8"/>
+        <rect x="284" y="48" width="10" height="12" fill="#8797a8"/>
+        <rect x="262" y="74" width="10" height="12" fill="#8797a8"/>
+        <rect x="284" y="74" width="10" height="12" fill="#8797a8"/>
+        <rect y="118" width="320" height="72" fill="#a6b0bb"/>
+        <rect y="118" width="320" height="9" fill="#8d99a5"/>
+        <g id="sh-ghost">
+          <rect x="36" y="142" width="116" height="20" rx="6" fill="url(#tailG)"/>
+        </g>
+        <g id="sh-car">
+          <rect x="152" y="140" width="66" height="24" rx="6" fill="#e26d5c"/>
+          <path d="M162,140 L172,127 L200,127 L214,140 Z" fill="#d5574a"/>
+          <rect x="176" y="129" width="18" height="10" fill="#f7d6d2"/>
+          <circle cx="170" cy="164" r="7" fill="#2b2d33"/>
+          <circle cx="200" cy="164" r="7" fill="#2b2d33"/>
+          <circle cx="170" cy="164" r="3" fill="#8d99a5"/>
+          <circle cx="200" cy="164" r="3" fill="#8d99a5"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="ctrl">
+      <label for="sh-slider">快门速度</label>
+      <input type="range" id="sh-slider" min="0" max="7" step="1" value="3">
+      <div class="scale"><span>快 · 1/4000s</span><span>慢 · 4s</span></div>
+    </div>
+    <p class="note">快门越快 → 画面越暗、运动物体被凝固；快门越慢 → 画面越亮、运动物体拉出拖影。</p>
+  </article>
+</section>
+
+<section class="view" id="view-iso" hidden>
+  <div class="learn" style="border-left-color:var(--iso)">
+    <div class="learn-h">先学习：ISO（感光度）</div>
+    <ul>
+      <li>ISO 表示传感器对光的敏感程度，数值越高，同样光线下的画面越亮。</li>
+      <li>ISO 100/200 画质干净，适合光线充足；提高 ISO 会放大信号噪声。</li>
+      <li>代价：ISO 越高，画面里的噪点小点越多越明显（就是下方演示的黑色圆点）。</li>
+      <li>原则：能用低 ISO 就不用高 ISO，暗光下才靠它"硬补"。</li>
+    </ul>
+  </div>
+  <!-- ===== 卡片 3：ISO ===== -->
+  <article class="card iso">
+    <h2>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="14" width="3" height="6" fill="currentColor"/><rect x="10.5" y="8" width="3" height="12" fill="currentColor"/><rect x="17" y="3" width="3" height="17" fill="currentColor"/></svg>
+      感光度 ISO
+    </h2>
+    <p class="tag">影响：进光量 · 画质（噪点）</p>
+    <div class="big" id="iso-val">ISO 400</div>
+    <div class="effect" id="iso-eff">曝光适中 · 画面纯净</div>
+
+    <div class="photo">
+      <svg viewBox="0 0 320 190" id="iso-photo" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="nightG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1a30"/><stop offset="1" stop-color="#243450"/></linearGradient>
+        </defs>
+        <rect width="320" height="190" fill="url(#nightG)"/>
+        <circle cx="272" cy="34" r="26" fill="#fff8d9" opacity="0.18"/>
+        <circle cx="272" cy="34" r="12" fill="#f2e9c0"/>
+        <circle cx="40" cy="28" r="1.5" fill="#ffffff" opacity="0.7"/>
+        <circle cx="90" cy="50" r="1.2" fill="#ffffff" opacity="0.6"/>
+        <circle cx="140" cy="20" r="1.6" fill="#ffffff" opacity="0.75"/>
+        <circle cx="212" cy="60" r="1.2" fill="#ffffff" opacity="0.6"/>
+        <circle cx="300" cy="82" r="1.4" fill="#ffffff" opacity="0.65"/>
+        <path d="M0,122 L70,86 L140,114 L220,80 L320,112 L320,190 L0,190 Z" fill="#16233c"/>
+        <rect x="66" y="128" width="76" height="62" fill="#26354f"/>
+        <path d="M60,128 L104,106 L148,128 Z" fill="#1d2b42"/>
+        <rect x="86" y="142" width="16" height="14" fill="#ffd166"/>
+        <rect x="112" y="142" width="16" height="14" fill="#ffd166"/>
+        <rect x="88" y="164" width="32" height="26" fill="#33435f"/>
+        <g id="iso-noise"></g>
+      </svg>
+    </div>
+
+    <div class="ctrl">
+      <label for="iso-slider">感光度</label>
+      <input type="range" id="iso-slider" min="0" max="6" step="1" value="2">
+      <div class="scale"><span>低 · ISO 100</span><span>高 · ISO 6400</span></div>
+    </div>
+    <p class="note">ISO 越低 → 画面越暗但纯净；ISO 越高 → 画面越亮，细小的黑点（代表噪点）越多越明显。</p>
+  </article>
+</section>
+
+<section class="view" id="view-combined" hidden>
+  <div class="learn" style="border-left-color:#0f766e">
+    <div class="learn-h">先学习：曝光三角怎么配合</div>
+    <ul>
+      <li>光圈、快门、ISO 共同决定曝光量：三者任一"变大"，画面都更亮。</li>
+      <li>它们可以互相补偿：开大光圈补的光，可用更快快门或更低 ISO 找回来。</li>
+      <li>相机半自动档（A/S/P）就是"锁两个、留一个"，帮你自动做这种补偿。</li>
+      <li>看完下面演示，用预设按钮试试不同题材相机该怎么搭配。</li>
+    </ul>
+  </div>
+  <article class="card cm">
+    <h2>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18.5" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      综合演示 · 曝光三角联动
+    </h2>
+    <p class="tag">同一张图同时改三个要素：曝光亮度由三者共同决定，光圈控制背景虚化，快门控制飞鸟拖影，ISO 控制噪点圆点。</p>
+    <div class="big" id="cm-expo">0.0 EV</div>
+    <div class="expo-wrap"><div class="expo-arrow" id="cm-expo-arrow"></div></div>
+    <div class="expo-scale"><span>-3</span><span>-2</span><span>-1</span><span>0</span><span>+1</span><span>+2</span><span>+3</span></div>
+    <div class="expo-note">基准 f/8 · 1/60s · ISO 400 记为 0 EV；负值欠曝偏暗，正值过曝偏亮</div>
+
+    <div class="photo">
+      <svg viewBox="0 0 640 360" id="cm-photo" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="cmSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a8fc4"/><stop offset="0.55" stop-color="#9ec8e8"/><stop offset="0.8" stop-color="#f6d9a8"/><stop offset="1" stop-color="#f3c98b"/></linearGradient>
+          <radialGradient id="cmSun"><stop offset="0" stop-color="#ffe9b0" stop-opacity="0.9"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient>
+          <linearGradient id="cmLake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb6d6"/><stop offset="1" stop-color="#4a7ca5"/></linearGradient>
+        </defs>
+        <g id="cm-bg">
+          <rect width="640" height="205" fill="url(#cmSky)"/>
+          <circle cx="470" cy="120" r="80" fill="url(#cmSun)"/>
+          <circle cx="470" cy="120" r="26" fill="#ffdf9e"/>
+          <ellipse cx="150" cy="66" rx="55" ry="15" fill="#ffffff" opacity="0.75"/>
+          <ellipse cx="190" cy="78" rx="36" ry="11" fill="#ffffff" opacity="0.6"/>
+          <ellipse cx="420" cy="52" rx="45" ry="13" fill="#ffffff" opacity="0.65"/>
+          <ellipse cx="450" cy="64" rx="28" ry="9" fill="#ffffff" opacity="0.5"/>
+          <path d="M0,205 L90,150 L170,185 L260,140 L360,190 L460,150 L560,192 L640,165 L640,205 Z" fill="#5d7688"/>
+          <path d="M0,205 L120,175 L230,200 L340,180 L460,205 L560,188 L640,205 Z" fill="#76909f"/>
+          <rect x="72" y="118" width="10" height="58" fill="#4f5b52"/>
+          <ellipse cx="77" cy="110" rx="30" ry="24" fill="#3e5a44"/>
+          <ellipse cx="108" cy="130" rx="22" ry="17" fill="#3e5a44"/>
+          <rect x="202" y="130" width="9" height="48" fill="#4f5b52"/>
+          <ellipse cx="207" cy="122" rx="26" ry="20" fill="#47634e"/>
+          <rect y="205" width="640" height="155" fill="url(#cmLake)"/>
+          <ellipse cx="470" cy="222" rx="36" ry="4" fill="#ffe9b0" opacity="0.35"/>
+          <ellipse cx="470" cy="252" rx="24" ry="3" fill="#ffe9b0" opacity="0.25"/>
+          <ellipse cx="470" cy="284" rx="15" ry="2" fill="#ffe9b0" opacity="0.18"/>
+          <ellipse cx="150" cy="250" rx="60" ry="6" fill="#ffffff" opacity="0.08"/>
+          <ellipse cx="380" cy="305" rx="90" ry="8" fill="#ffffff" opacity="0.07"/>
+        </g>
+        <g id="cm-mid">
+          <path d="M0,330 Q120,316 260,330 Q420,342 640,326 L640,360 L0,360 Z" fill="#6d7d58"/>
+          <ellipse cx="60" cy="336" rx="22" ry="6" fill="#56653f" opacity="0.8"/>
+          <ellipse cx="580" cy="336" rx="28" ry="7" fill="#56653f" opacity="0.8"/>
+          <g>
+            <circle cx="302" cy="290" r="9" fill="#2c3238"/>
+            <rect x="293" y="298" width="18" height="25" rx="5" fill="#3a4650"/>
+            <rect x="289" y="322" width="7" height="15" rx="3" fill="#2c3238"/>
+            <rect x="308" y="322" width="7" height="15" rx="3" fill="#2c3238"/>
+            <rect x="306" y="300" width="16" height="5" rx="2" fill="#4a5560" transform="rotate(22 306 300)"/>
+          </g>
+        </g>
+        <g id="cm-birdtail">
+          <path d="M118,88 Q130,80 142,88 Q130,96 118,88 Z" fill="#c96a4f" fill-opacity="0.15"/>
+          <path d="M142,88 Q154,80 166,88 Q154,96 142,88 Z" fill="#c96a4f" fill-opacity="0.28"/>
+          <path d="M166,88 Q178,80 190,88 Q178,96 166,88 Z" fill="#c96a4f" fill-opacity="0.45"/>
+        </g>
+        <g id="cm-bird">
+          <path d="M192,88 Q204,80 216,88 Q204,96 192,88 Z" fill="#2c3238"/>
+        </g>
+        <g id="cm-noise"></g>
+      </svg>
+    </div>
+
+    <div class="ctrl ctrl3">
+      <div class="sl">
+        <label for="cm-ap-slider">光圈</label>
+        <input type="range" id="cm-ap-slider" min="0" max="8" step="1" value="5">
+        <div class="scale"><span>f/1.4</span><span id="cm-ap-val">f/8</span><span>f/22</span></div>
+      </div>
+      <div class="sl">
+        <label for="cm-sh-slider">快门</label>
+        <input type="range" id="cm-sh-slider" min="0" max="7" step="1" value="3">
+        <div class="scale"><span>1/4000s</span><span id="cm-sh-val">1/60s</span><span>4s</span></div>
+      </div>
+      <div class="sl">
+        <label for="cm-iso-slider">ISO</label>
+        <input type="range" id="cm-iso-slider" min="0" max="6" step="1" value="2">
+        <div class="scale"><span>100</span><span id="cm-iso-val">ISO 400</span><span>6400</span></div>
+      </div>
+    </div>
+
+    <div class="presets">
+      <button type="button" data-pre="portrait">拍人像</button>
+      <button type="button" data-pre="bird">拍飞鸟</button>
+      <button type="button" data-pre="landscape">拍全景</button>
+      <button type="button" data-pre="lowlight">弱光环境</button>
+    </div>
+    <div class="why" id="cm-why">点击上方预设按钮，自动设置三要素并说明原因。</div>
+
+    <p class="note">三个滑块都会改变整体明暗：想拍清主体又虚化背景 → 开大光圈；想凝固飞鸟 → 用快快门；光线不足 → 提高 ISO（代价是噪点变多）。</p>
+  </article>
+</section>
+
+<section class="view" id="view-modes" hidden>
+  <div class="modes-wrap">
+  <h2>相机档位指南：锁两个，留一个</h2>
+  <p class="tag">相机把三个参数分成不同档位来分工：全自动档（Auto）三个全自动，全手动档（M）三个全手动；中间的半自动档则锁住两个参数为自动、留一个参数给你改——正是上面三张卡片演示的对应关系。</p>
+  <div class="modes">
+    <div class="mode">
+      <div class="mk" style="color:#5c6770">Auto</div>
+      <div class="mn">全自动档</div>
+      <div class="row">锁：无（光圈、快门、ISO 全部自动）<br>改：无</div>
+      <div class="use">适合：新手随手拍、抢拍瞬间、光线复杂不想思考时，把判断全部交给相机。</div>
+    </div>
+    <div class="mode">
+      <div class="mk" style="color:#1a7f37">P</div>
+      <div class="mn">程序自动档</div>
+      <div class="row">锁：光圈 + 快门（自动搭配）<br>改：ISO</div>
+      <div class="use">适合：日常快拍、光线多变、需要快速抓拍时。相机保证曝光，你只决定画质与亮度。</div>
+    </div>
+    <div class="mode">
+      <div class="mk" style="color:#d97706">A / Av</div>
+      <div class="mn">光圈优先档</div>
+      <div class="row">锁：快门 + ISO（自动）<br>改：光圈</div>
+      <div class="use">适合：拍人像要背景虚化、拍风光要全部清晰——想控制景深时用这个档。</div>
+    </div>
+    <div class="mode">
+      <div class="mk" style="color:#0969da">S / Tv</div>
+      <div class="mn">快门优先档</div>
+      <div class="row">锁：光圈 + ISO（自动）<br>改：快门</div>
+      <div class="use">适合：拍运动凝固瞬间、流水拉丝、车流光轨——想控制动态模糊时用这个档。</div>
+    </div>
+    <div class="mode">
+      <div class="mk" style="color:#22272e">M</div>
+      <div class="mn">全手动档</div>
+      <div class="row">锁：无<br>改：光圈、快门、ISO 全部手动</div>
+      <div class="use">适合：棚拍固定灯光、长曝光、夜景等需要精确控制曝光的场景。</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== 视图 6：直方图入门 ===== -->
+<section class="view" id="view-histogram" hidden>
+  <div class="learn" style="border-left-color:#7c3aed">
+    <div class="learn-h">先学习：直方图</div>
+    <ul>
+      <li>直方图是照片的"亮度分布图"：横轴从左到右是暗 → 亮（0–255），纵轴是某个亮度的像素有多少。</li>
+      <li>三招看直方图：①看分布在哪——偏左画面偏暗，偏右画面偏亮；②看有没有贴边——左边贴满=暗部死黑丢细节，右边贴满=高光溢出变惨白；③看中间空不空——中间塌陷=对比度过高。</li>
+      <li>不是所有照片都要"居中"：雪景、高调人像偏右，夜景、剪影偏左，都很正常；关键是别溢出、别死黑。</li>
+      <li>屏幕亮度会骗人（环境光、屏幕设置都会干扰观感），直方图不受影响，是判断曝光最可靠的工具。</li>
+      <li>实战习惯：拍完一张回放时看一眼直方图，比盯着屏幕猜准得多。</li>
+    </ul>
+  </div>
+  <article class="card hist">
+    <h2>直方图互动演示</h2>
+    <div class="hist-top">
+      <div class="hist-photo-wrap">
+        <div id="hi-photo" style="width:200px;height:120px">
+          <svg viewBox="0 0 200 120" width="200" height="120" style="display:block">
+            <defs>
+              <linearGradient id="hi-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#31405e"/>
+                <stop offset="1" stop-color="#8b98b3"/>
+              </linearGradient>
+            </defs>
+            <rect width="200" height="120" fill="url(#hi-sky)"/>
+            <circle cx="150" cy="36" r="14" fill="#f5e3b3" opacity="0.9"/>
+            <ellipse cx="150" cy="52" rx="34" ry="5" fill="#f5e3b3" opacity="0.28"/>
+            <path d="M0 96 L42 70 L74 88 L112 62 L152 84 L200 72 L200 120 L0 120 Z" fill="#3d4f6b"/>
+            <rect y="96" width="200" height="24" fill="#4a5f7c"/>
+            <path d="M28 120 L33 86 L38 120 Z" fill="#22303f"/>
+            <path d="M150 120 L154 92 L158 120 Z" fill="#22303f"/>
+          </svg>
+        </div>
+      </div>
+      <div class="hist-plot">
+        <svg viewBox="0 0 320 170" width="100%" style="display:block;background:#fff;border:1px solid var(--line);border-radius:8px">
+          <line x1="160" y1="6" x2="160" y2="158" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+          <g id="hi-bars"></g>
+          <text x="4" y="167" font-size="10" fill="#9ca3af">0 暗</text>
+          <text x="150" y="167" font-size="10" fill="#9ca3af">128 中灰</text>
+          <text x="272" y="167" font-size="10" fill="#9ca3af">255 亮</text>
+        </svg>
+      </div>
+    </div>
+    <div class="hist-ctrl">
+      <label class="slider-row" style="flex:1;min-width:220px">模拟曝光
+        <input type="range" id="hi-ev" min="-3" max="3" step="0.5" value="0">
+      </label>
+      <span class="hist-val" id="hi-ev-val">0.0 EV</span>
+    </div>
+    <div class="hist-state" id="hi-state">曝光正常：直方图居中，高光与阴影都有细节。</div>
+    <div class="presets hist-presets">
+      <button type="button" data-shape="normal">正常</button>
+      <button type="button" data-shape="high">高调（偏亮）</button>
+      <button type="button" data-shape="low">低调（偏暗）</button>
+      <button type="button" data-shape="contrast">高对比</button>
+      <button type="button" data-shape="flat">低对比</button>
+    </div>
+    <div class="why" id="hi-shape-desc">拖动上面滑块模拟欠曝/过曝（注意直方图左右移动、照片明暗变化），或点下面的按钮看常见直方图形状。</div>
+  </article>
+</section>
+
+<!-- ===== 视图 7：直方图实战调整 ===== -->
+<section class="view" id="view-hist-guide" hidden>
+  <div class="guide-wrap">
+    <div class="gs">
+      <h2 style="font-size:18px;margin:0 0 4px">直方图实战：用它指导拍摄调整</h2>
+      <p style="font-size:12.5px;color:var(--muted);margin:0">把直方图从"看图"变成"调参"的完整方法，实拍时直接套用。</p>
+    </div>
+
+    <div class="gs principle">
+      <div class="gs-h">核心原则（先记住这三句）</div>
+      <ul>
+        <li>直方图不是要固定成某一种形状。核心目标是：<b>不要出现两端硬裁切，保留尽可能多的明暗细节</b>，再根据你的创作意图偏移曝光。</li>
+        <li>横轴左黑右白，<b>山峰越高 = 该亮度的像素越多</b>。</li>
+        <li>拍照最重要的一句经验：<b>高光一旦裁切，后期很难救；暗部欠曝，现在相机还能拉一点——优先保护高光</b>。</li>
+      </ul>
+    </div>
+
+    <div class="gs">
+      <div class="gs-h">第一步 · 先看左右两端，判断有没有像素裁切 <small>（最优先）</small></div>
+      <div class="clip-cards">
+        <div class="clip bad-l">
+          <h4>左侧顶边、波形被切掉一块 → 暗部裁切（死黑）</h4>
+          <p>暗部像素被直接压成纯黑，这部分再也拉不出细节。</p>
+          <div class="op">操作：增加曝光 —— 开大光圈 / 放慢快门 / 提高 ISO，或曝光补偿 +0.3~+1 档。</div>
+          <p style="margin-top:5px">注意：剪影风格是刻意保留死黑剪影，这种裁切是你主动要的，不用修正。</p>
+        </div>
+        <div class="clip">
+          <h4>右侧顶边、波形被切掉一块 → 高光裁切（死白）</h4>
+          <p>天空、亮皮肤、反光区域变白，没有纹理，后期救不回来。</p>
+          <div class="op">操作：减少曝光 —— 收小光圈 / 加快快门 / 降低 ISO，曝光补偿 -0.3~-1 档。</div>
+        </div>
+        <div class="clip ok">
+          <h4>波形左右都没碰到边框 → 无裁切</h4>
+          <p>两端留有空隙，明暗细节都保留，曝光基础合格。</p>
+          <div class="op">不需要修正，进入第二步看氛围。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gs">
+      <div class="gs-h">第二步 · 根据直方图整体位置，微调曝光补偿</div>
+      <ul class="limit">
+        <li><b>山峰整体偏左、没切边</b>：画面偏暗，可加曝光补偿提亮，让主体层次出来。</li>
+        <li><b>山峰整体偏右、没切边</b>：画面很亮，可减曝光补偿压暗，防止高光快要溢出。</li>
+        <li><b>中间凸起、左右平缓分布</b>：中间调丰富，人像、日常风景很舒服。</li>
+      </ul>
+      <div class="gs-h" style="margin-top:12px">误区纠正</div>
+      <p style="font-size:13px;line-height:1.7;margin:0">很多新手以为"山峰必须在中间才是正确曝光"。<b>雪景、白婚纱，直方图主峰靠右是正常的；夜景、暗调人像主峰靠左也是正常的</b>，只要不切边就没问题。相机屏幕会受环境亮度影响，屏幕看着亮/暗不一定准，但直方图是像素的真实数据，不受屏幕亮度欺骗。</p>
+    </div>
+
+    <div class="gs">
+      <div class="gs-h">第三步 · 不同场景实操例子</div>
+      <div class="tbl-wrap">
+      <table class="tbl">
+        <colgroup><col style="width:20%"><col style="width:36%"><col style="width:44%"></colgroup>
+        <tr><th>场景</th><th>看直方图哪里</th><th>典型调整</th></tr>
+        <tr><td>白天风景（有天空）</td><td>重点盯右边</td><td>不要让天空高光裁切，经常要减 0.3~0.7 档曝光，保住云彩层次。</td></tr>
+        <tr><td>人像</td><td>右侧 + 中间偏亮区</td><td>皮肤属于中间偏亮区域，人脸高光不要撞右边界；穿黑衣服时左侧可以靠左，但不要硬切断。</td></tr>
+        <tr><td>雪景</td><td>主峰天然靠右</td><td>雪是白色，自动测光会把雪拍灰（直方图跑到中间），需要 +0.7~+1.3 档曝光补偿让波形右移，但一定不能让右端裁切，雪才能洁白且保留纹理。</td></tr>
+        <tr><td>夜景</td><td>主峰靠左</td><td>大部分像素偏暗很正常，只要灯光高光不切右边就可以；不要强行把波形拉到中间，否则画面发灰、噪点爆炸。</td></tr>
+        <tr><td>逆光</td><td>右侧</td><td>最容易高光溢出，一旦贴边立刻降曝光；如果人脸太黑，可以后期提亮暗部，优先保住亮部。</td></tr>
+      </table>
+      </div>
+    </div>
+
+    <div class="gs">
+      <div class="gs-h">第四步 · 拍摄流程（实拍直接套用）</div>
+      <ol class="steps">
+        <li><span class="n">1</span>构图对焦完成，半按快门</li>
+        <li><span class="n">2</span>调出直方图（回放 / 实时取景打开直方图叠加）</li>
+        <li><span class="n">3</span>观察：优先看右边缘有没有裁切，其次看左边缘</li>
+        <li><span class="n">4</span>调整曝光补偿，直到高光不再裁切</li>
+        <li><span class="n">5</span>再看画面明暗是不是符合你想要的氛围</li>
+        <li><span class="n">6</span>按下快门</li>
+      </ol>
+    </div>
+
+    <div class="gs">
+      <div class="gs-h">第五步 · 直方图的局限</div>
+      <ul class="limit">
+        <li>直方图只能看亮度像素分布，<b>看不出对焦准不准、色彩好不好、画面构图</b>。</li>
+        <li>RAW 格式容错比 JPG 更大：JPG 一旦裁切基本无法挽回；RAW 轻微高光裁切有时还能抢救，但尽量拍摄时就避免硬切。</li>
+      </ul>
+    </div>
+
+    <div class="gs">
+      <div class="gs-h">进阶 · 配合高光警告（斑马纹 / 过曝闪烁）使用</div>
+      <p style="font-size:13px;line-height:1.7;margin:0">很多相机还有"高光警告"：回放时过曝区域会闪烁或显示斑马纹。用法：<b>直方图负责整体判断，高光警告负责定位到具体哪一块在爆</b>。先看直方图右端有没有裁切，再用高光警告找到是天空、皮肤还是反光面过曝，针对性降曝光。两个配合，曝光判断会更精准。</p>
+    </div>
+
+    <div class="gs">
+      <div class="gs-h">试着诊断：点一个直方图，看看你会怎么调</div>
+      <div class="diag-grid" id="hi-diag"></div>
+      <div class="diag-ans" id="hi-diag-ans">先自己判断是正常、偏暗、偏亮还是裁切，再点开看答案。</div>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<footer>演示为示意效果 · 档位为常见相机档位 · 左侧目录点击切换 · 档位指南见上</footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* 视图切换：点击左侧目录，右侧只显示对应区块 */
+  var tocLinks = document.querySelectorAll(".toc a");
+  var views = document.querySelectorAll(".view");
+  function showView(id) {
+    tocLinks.forEach(function (a) {
+      a.classList.toggle("active", a.getAttribute("href").slice(1) === id);
+    });
+    views.forEach(function (v) { v.hidden = v.id !== id; });
+  }
+  tocLinks.forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      showView(a.getAttribute("href").slice(1));
+    });
+  });
+  var initial = (location.hash || "#view-camera").slice(1);
+  showView(document.getElementById(initial) ? initial : "view-camera");
+
+  /* 噪点小圆点：固定种子生成，小而规整的深色圆点，数量随 ISO 档位增多（代表噪点） */
+  function makeDots(group, count, seedBase, w, h, r, fill, op) {
+    var seed = seedBase;
+    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    var frag = document.createDocumentFragment();
+    var dots = [];
+    for (var n = 0; n < count; n++) {
+      var c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", (rnd() * w).toFixed(1));
+      c.setAttribute("cy", (rnd() * h).toFixed(1));
+      c.setAttribute("r", r.toFixed(2));
+      c.setAttribute("fill", fill);
+      c.setAttribute("fill-opacity", op.toFixed(2));
+      frag.appendChild(c);
+      dots.push(c);
+    }
+    group.appendChild(frag);
+    return dots;
+  }
+  function setDots(dots, count) {
+    for (var i = 0; i < dots.length; i++) {
+      dots[i].style.display = i < count ? "" : "none";
+    }
+  }
+  var isoDots = makeDots(document.getElementById("iso-noise"), 480, 20261012, 320, 190, 1.1, "#1c2736", 0.7);
+
+  var AP = {
+    vals: ["f/1.4","f/2","f/2.8","f/4","f/5.6","f/8","f/11","f/16","f/22"],
+    bri:  [2.40,2.05,1.75,1.50,1.25,1.05,0.90,0.75,0.62],
+    blur: [5.0,4.2,3.4,2.6,1.9,1.3,0.9,0.5,0.0]
+  };
+  var SH = {
+    vals: ["1/4000s","1/1000s","1/250s","1/60s","1/15s","1/4s","1s","4s"],
+    bri:  [0.35,0.50,0.72,1.00,1.40,1.90,2.60,3.40],
+    ghost:[0,0,0,0.2,0.5,0.8,1.0,1.0]
+  };
+  var IS = {
+    vals: ["100","200","400","800","1600","3200","6400"],
+    bri:  [0.55,0.72,0.95,1.25,1.65,2.15,2.80],
+    counts:[0,30,80,150,240,360,480]
+  };
+
+  function lightDesc(b) { return b < 0.9 ? "画面偏暗" : (b <= 1.25 ? "曝光适中" : "画面偏亮"); }
+
+  // 光圈
+  var apSlider = document.getElementById("ap-slider");
+  function updateAperture() {
+    var i = parseInt(apSlider.value, 10);
+    var d = AP;
+    document.getElementById("ap-val").textContent = d.vals[i];
+    document.getElementById("ap-photo").style.filter = "brightness(" + d.bri[i] + ")";
+    document.getElementById("ap-bg").style.filter = "blur(" + d.blur[i] + "px)";
+    var bd = d.blur[i] >= 3 ? "背景明显虚化" : (d.blur[i] >= 1 ? "背景轻度虚化" : "背景清晰");
+    document.getElementById("ap-eff").textContent = lightDesc(d.bri[i]) + " · " + bd;
+  }
+  apSlider.addEventListener("input", updateAperture);
+  updateAperture();
+
+  // 快门
+  var shSlider = document.getElementById("sh-slider");
+  function updateShutter() {
+    var i = parseInt(shSlider.value, 10);
+    var d = SH;
+    document.getElementById("sh-val").textContent = d.vals[i];
+    document.getElementById("sh-photo").style.filter = "brightness(" + d.bri[i] + ")";
+    document.getElementById("sh-ghost").style.opacity = d.ghost[i];
+    var md = d.ghost[i] === 0 ? "运动被凝固" : (d.ghost[i] < 0.6 ? "轻微拖影" : "明显运动拖影");
+    document.getElementById("sh-eff").textContent = lightDesc(d.bri[i]) + " · " + md;
+  }
+  shSlider.addEventListener("input", updateShutter);
+  updateShutter();
+
+  // ISO
+  var isoSlider = document.getElementById("iso-slider");
+  function updateISO() {
+    var i = parseInt(isoSlider.value, 10);
+    var d = IS;
+    document.getElementById("iso-val").textContent = "ISO " + d.vals[i];
+    document.getElementById("iso-photo").style.filter = "brightness(" + d.bri[i] + ")";
+    setDots(isoDots, d.counts[i]);
+    var nd = d.counts[i] <= 30 ? "画面纯净" : (d.counts[i] <= 150 ? "轻度噪点" : "噪点明显");
+    document.getElementById("iso-eff").textContent = lightDesc(d.bri[i]) + " · " + nd;
+  }
+  isoSlider.addEventListener("input", updateISO);
+  updateISO();
+
+  /* 综合演示：同一张图同时调三个要素 */
+  var cmAp = document.getElementById("cm-ap-slider");
+  var cmSh = document.getElementById("cm-sh-slider");
+  var cmIs = document.getElementById("cm-iso-slider");
+  var cmBg = document.getElementById("cm-bg");
+  var cmBirdtail = document.getElementById("cm-birdtail");
+  var cmDots = makeDots(document.getElementById("cm-noise"), 900, 987654, 640, 360, 1.3, "#1c2736", 0.7);
+  var CM_BLUR = [7, 6, 5, 4, 3, 2, 1.2, 0.6, 0];
+  var CM_TAIL = [0, 0, 0, 0.25, 0.55, 0.8, 0.95, 1];
+  var CM_COUNT = [0, 60, 160, 280, 420, 650, 900];
+  function updateCombined() {
+    var a = parseInt(cmAp.value, 10);
+    var s = parseInt(cmSh.value, 10);
+    var i = parseInt(cmIs.value, 10);
+    document.getElementById("cm-ap-val").textContent = AP.vals[a];
+    document.getElementById("cm-sh-val").textContent = SH.vals[s];
+    document.getElementById("cm-iso-val").textContent = "ISO " + IS.vals[i];
+    var ev = (5 - a) + ((s - 3) * 2) + (Math.log(IS.vals[i] / 400) / Math.log(2));
+    var b = Math.min(4, Math.max(0.28, Math.pow(1.32, ev)));
+    document.getElementById("cm-photo").style.filter = "brightness(" + b.toFixed(2) + ")";
+    cmBg.style.filter = "blur(" + CM_BLUR[a] + "px)";
+    cmBirdtail.style.opacity = CM_TAIL[s];
+    setDots(cmDots, CM_COUNT[i]);
+    var evc = Math.max(-3, Math.min(3, ev));
+    document.getElementById("cm-expo-arrow").style.left = (50 + evc / 6 * 50) + "%";
+    document.getElementById("cm-expo").textContent = (ev >= 0 ? "+" : "") + ev.toFixed(1) + " EV";
+  }
+  cmAp.addEventListener("input", updateCombined);
+  cmSh.addEventListener("input", updateCombined);
+  cmIs.addEventListener("input", updateCombined);
+  updateCombined();
+
+  /* 场景预设：点击后自动调参并解释原因 */
+  var PRESETS = {
+    portrait: {ap:1, sh:2, is:0, why:"拍人像：开大光圈（f/2）让背景虚化、突出主体；1/250s 快门足够手持不抖；ISO 100 保持最低噪点。三者组合曝光刚好合适。"},
+    bird: {ap:2, sh:0, is:5, why:"拍飞鸟：1/4000s 高速快门凝固翅膀；开大光圈（f/2.8）补光并虚化背景；高速快门损失的光靠 ISO 3200 补回——噪点变多，就是抓拍运动的代价。"},
+    landscape: {ap:5, sh:4, is:0, why:"拍全景：收小光圈（f/8）让远近都清晰；1/15s 慢快门需配三脚架；ISO 100 保证最佳画质。三者组合曝光刚好合适。"},
+    lowlight: {ap:0, sh:2, is:3, why:"弱光环境：光圈开到最大（f/1.4）多进光，ISO 提到 800 补足暗部，1/250s 保证手持不糊。这套参数进光比黄昏基准多约 4 档，真实暗光下刚好合适；代价是景深很浅、噪点变多。"}
+  };
+  var presetBtns = document.querySelectorAll(".presets button");
+  var whyEl = document.getElementById("cm-why");
+  presetBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var p = PRESETS[btn.getAttribute("data-pre")];
+      if (!p) { return; }
+      presetBtns.forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      cmAp.value = p.ap;
+      cmSh.value = p.sh;
+      cmIs.value = p.is;
+      whyEl.textContent = p.why;
+      updateCombined();
+    });
+  });
+
+  /* 直方图视图 */
+  var hiEv = document.getElementById("hi-ev");
+  var hiEvVal = document.getElementById("hi-ev-val");
+  var hiState = document.getElementById("hi-state");
+  var hiPhoto = document.getElementById("hi-photo");
+  var hiBars = document.getElementById("hi-bars");
+  var hiDesc = document.getElementById("hi-shape-desc");
+  var HI_W = 320, HI_H = 158, HI_N = 33;
+  var hiRects = [];
+  for (var b = 0; b < HI_N; b++) {
+    var rr = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    rr.setAttribute("x", (b * (HI_W / HI_N) + 1).toFixed(1));
+    rr.setAttribute("width", (HI_W / HI_N - 2).toFixed(1));
+    rr.setAttribute("rx", "1");
+    hiBars.appendChild(rr);
+    hiRects.push(rr);
+  }
+  function drawHist(mean, sigma) {
+    var bins = [], maxV = 0;
+    for (var b = 0; b < HI_N; b++) {
+      var c = b * 8 + 4;
+      var v = Math.exp(-((c - mean) * (c - mean)) / (2 * sigma * sigma));
+      bins.push(v);
+      if (v > maxV) { maxV = v; }
+    }
+    for (var i = 0; i < HI_N; i++) {
+      var h = Math.round((bins[i] / maxV) * (HI_H - 8));
+      hiRects[i].setAttribute("y", (HI_H - h).toFixed(1));
+      hiRects[i].setAttribute("height", h);
+      var warn = (i === 0 && bins[0] > maxV * 0.15) || (i === HI_N - 1 && bins[HI_N - 1] > maxV * 0.15);
+      hiRects[i].setAttribute("fill", warn ? "#e26d5c" : "#475569");
+    }
+  }
+  function updateHist() {
+    var ev = parseFloat(hiEv.value);
+    hiEvVal.textContent = (ev > 0 ? "+" : "") + ev.toFixed(1) + " EV";
+    var mean = Math.max(8, Math.min(248, 128 + ev * 35));
+    drawHist(mean, 45);
+    var bri = Math.min(2.4, Math.max(0.35, Math.pow(1.32, ev)));
+    hiPhoto.style.filter = "brightness(" + bri.toFixed(2) + ")";
+    var st;
+    if (ev <= -1.5) { st = "欠曝：直方图整体左移，像素堆积在暗部，容易丢失阴影细节。"; }
+    else if (ev >= 1.5) { st = "过曝：直方图整体右移，像素堆积在高光，容易溢出变惨白。"; }
+    else if (ev < -0.5) { st = "略欠曝：分布偏左，画面偏暗，留意暗部细节。"; }
+    else if (ev > 0.5) { st = "略过曝：分布偏右，画面偏亮，留意高光溢出。"; }
+    else { st = "曝光正常：直方图居中，高光与阴影都有细节。"; }
+    hiState.textContent = st;
+  }
+  hiEv.addEventListener("input", updateHist);
+  var HI_SHAPES = {
+    normal: {mean:128, sigma:45, filter:"brightness(1) contrast(1)", state:"正常：分布居中，高光和阴影都有细节——多数场景的理想形态。",
+      desc:"正常曝光：山峰在中间附近，两端都有信息但不贴边。多数日常场景的理想形态。"},
+    high: {mean:178, sigma:55, filter:"brightness(1.5) contrast(1.05)", state:"高调：整体偏亮，只要最右端没溢出就是正常。",
+      desc:"高调（亮调）：整体偏右，适合雪景、白墙、明亮人像。关键看右端有没有溢出——没溢出就是正常。"},
+    low: {mean:78, sigma:55, filter:"brightness(0.55) contrast(1.05)", state:"低调：整体偏暗，只要最左端没死黑就正常。",
+      desc:"低调（暗调）：整体偏左，适合夜景、剪影、暗调氛围。关键看左端有没有死黑——暗部还有细节就正常。"},
+    contrast: {mean:128, sigma:28, filter:"brightness(1) contrast(1.6)", state:"高对比：中间低、两端高，黑白分明。",
+      desc:"高对比：中间塌陷、两端翘起，画面黑白分明、层次硬朗；代价是中间调（柔和过渡）变少。"},
+    flat: {mean:128, sigma:95, filter:"brightness(1) contrast(0.62)", state:"低对比：集中在中间，画面柔和发灰。",
+      desc:"低对比：分布集中在中部，画面发灰、层次平缓，适合需要柔和氛围或后期再拉对比的照片。"}
+  };
+  var hiBtns = document.querySelectorAll(".hist-presets button");
+  hiBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var s = HI_SHAPES[btn.getAttribute("data-shape")];
+      if (!s) { return; }
+      hiBtns.forEach(function (x) { x.classList.remove("active"); });
+      btn.classList.add("active");
+      drawHist(s.mean, s.sigma);
+      hiPhoto.style.filter = s.filter;
+      hiEv.value = 0;
+      hiEvVal.textContent = "0.0 EV";
+      hiState.textContent = s.state;
+      hiDesc.textContent = s.desc;
+    });
+  });
+  drawHist(128, 45);
+
+  /* 直方图诊断练习 */
+  var HI_CASES = [
+    {mean:250, sigma:60, clip:"r", q:"高光贴边", ans:"高光裁切（死白）",
+     act:"减曝光：收小光圈 / 加快快门 / 降低 ISO，或曝光补偿 -0.3~-1 档，保住天空和亮部纹理。"},
+    {mean:8, sigma:60, clip:"l", q:"暗部贴边", ans:"暗部裁切（死黑）",
+     act:"加曝光：开大光圈 / 放慢快门 / 提高 ISO，或曝光补偿 +0.3~+1 档。剪影风格属刻意保留，可不动。"},
+    {mean:128, sigma:45, clip:"", q:"中间凸起", ans:"无裁切，曝光基础合格",
+     act:"明暗细节都保留，不用调；再按想要的氛围微调曝光补偿即可。"},
+    {mean:78, sigma:45, clip:"", q:"偏暗无切边", ans:"偏暗但细节保留",
+     act:"可加曝光补偿 +0.3~+0.7 档提亮，让主体层次出来。"},
+    {mean:178, sigma:45, clip:"", q:"偏亮无切边", ans:"偏亮但细节保留",
+     act:"可减曝光补偿 -0.3~-0.7 档压暗，防止高光快要溢出。"}
+  ];
+  var diagEl = document.getElementById("hi-diag");
+  var diagAns = document.getElementById("hi-diag-ans");
+  var svgNS = "http://www.w3.org/2000/svg";
+  HI_CASES.forEach(function (cs, idx) {
+    var item = document.createElement("div");
+    item.className = "diag-item";
+    item.setAttribute("role", "button");
+    item.tabIndex = 0;
+    var svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 120 60");
+    var g = document.createElementNS(svgNS, "g");
+    var BW = 120 / 33, DH = 54;
+    var bins = [], maxV = 0;
+    for (var b = 0; b < 33; b++) {
+      var c = b * 8 + 4;
+      var v = Math.exp(-((c - cs.mean) * (c - cs.mean)) / (2 * cs.sigma * cs.sigma));
+      bins.push(v);
+      if (v > maxV) { maxV = v; }
+    }
+    var maxN = cs.clip ? maxV * 1.4 : maxV;
+    for (var i = 0; i < 33; i++) {
+      var h = Math.round((bins[i] / maxN) * DH);
+      var rect = document.createElementNS(svgNS, "rect");
+      rect.setAttribute("x", (i * BW + 0.5).toFixed(1));
+      rect.setAttribute("y", (DH - h).toFixed(1));
+      rect.setAttribute("width", Math.max(0.6, BW - 1).toFixed(1));
+      rect.setAttribute("height", h);
+      var hot = (cs.clip === "r" && i === 32) || (cs.clip === "l" && i === 0);
+      rect.setAttribute("fill", hot ? "#e26d5c" : "#475569");
+      g.appendChild(rect);
+    }
+    svg.appendChild(g);
+    var q = document.createElement("div");
+    q.className = "q";
+    q.textContent = (idx + 1) + ". " + cs.q;
+    item.appendChild(svg);
+    item.appendChild(q);
+    item.addEventListener("click", function () {
+      diagEl.querySelectorAll(".diag-item").forEach(function (x) { x.classList.remove("active"); });
+      item.classList.add("active");
+      diagAns.innerHTML = "<b>判断：" + cs.ans + "</b><br>建议：" + cs.act;
+    });
+    diagEl.appendChild(item);
+  });
+})();
+</script>
+</body>
+</html>
